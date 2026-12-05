@@ -45,5 +45,10 @@ wil_req_high5 = {
 
 if not Talents.talents_types_def["chronomancy/geosynchrony"] then
 	newTalentType{ generic=true, allow_random=true, no_silence=true, is_spell=true, type="chronomancy/geosynchrony", name = "Geosynchrony", description = "Manipulate the gravitational attraction of Eyal." }
-	load("/data-classgravwyrm/talents/geosynchrony.lua")
+	load("/data-classminimonsters/talents/geosynchrony.lua")
+end
+
+if not Talents.talents_types_def["psionic/bladestorm"] then
+	newTalentType{ allow_random=true, is_mind=true, type="psionic/bladestorm", name = "Bladestorm", description = "Use telekinesis to hurl sharp things." }
+	load("/data-classminimonsters/talents/bladestorm.lua")
 end
