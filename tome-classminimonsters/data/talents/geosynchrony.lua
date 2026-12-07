@@ -31,7 +31,7 @@ newTalent{
 		return {type="ball", range=self:getTalentRange(t), radius=self:getTalentRadius(t)}
 	end,
 	message = _t"@Source@ increases local gravity.",
-	getSpeed = function(self, t) return 7 end,
+	getSpeed = function(self, t) return 3.5 end,
 	callbackOnTalentPost = function(self, t, ab)
 		if not ab.is_spell then return end
 		if ab.mode == "sustained" then return end

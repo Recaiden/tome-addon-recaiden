@@ -2,6 +2,23 @@ local ActorTalents = require "engine.interface.ActorTalents"
 
 damDesc = ActorTalents.main_env.damDesc
 
+cun_req1 = {
+	stat = { cun=function(level) return 12 + (level-1) * 2 end },
+	level = function(level) return 0 + (level-1)  end,
+}
+cun_req2 = {
+	stat = { cun=function(level) return 20 + (level-1) * 2 end },
+	level = function(level) return 4 + (level-1)  end,
+}
+cun_req3 = {
+	stat = { cun=function(level) return 28 + (level-1) * 2 end },
+	level = function(level) return 8 + (level-1)  end,
+}
+cun_req4 = {
+	stat = { cun=function(level) return 36 + (level-1) * 2 end },
+	level = function(level) return 12 + (level-1)  end,
+}
+
 wil_req1 = {
 	stat = { wil=function(level) return 12 + (level-1) * 2 end },
 	level = function(level) return 0 + (level-1)  end,
@@ -51,4 +68,9 @@ end
 if not Talents.talents_types_def["psionic/bladestorm"] then
 	newTalentType{ allow_random=true, is_mind=true, type="psionic/bladestorm", name = "Bladestorm", description = "Use telekinesis to hurl sharp things." }
 	load("/data-classminimonsters/talents/bladestorm.lua")
+	load("/data-classminimonsters/talents/broken-hourglass.lua")
+end
+
+if Talents.talents_types_def["steamtech/physics"] then
+	load("/data-classminimonsters/talents/saw-horror.lua")
 end

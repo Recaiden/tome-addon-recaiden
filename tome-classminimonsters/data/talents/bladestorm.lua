@@ -11,14 +11,31 @@ newTalent{
 	target = function(self, t)
 		return {type="beam", range=self:getTalentRange(t), talent=t}
 	end,
+	message = function(self) if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then return _t"@Source@ uses Razor Saw." else return _t"@Source@ uses Razor Knife." end end,
 	getDamageWeapon = function(self, t) return self:combatTalentWeaponDamage(t, 1.0, 1.25) end,
-	getDamageBleed = function(self, t) return self:combatTalentMindDamage(t, 20, 200) end,
+	getDamageBleed = function(self, t)
+		if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then
+			return self:combatTalentMindDamage(t, 30, 300)
+		end
+		return self:combatTalentMindDamage(t, 20, 200)
+	end,
+	on_pre_use = function(self, t, silent)
+		local weapon = self:getInven(self.INVEN_PSIONIC_FOCUS) and self:getInven(self.INVEN_PSIONIC_FOCUS)[1]
+		if type(weapon) == "boolean" then weapon = nil end
+		if not weapon or not weapon.combat or self:attr("disarmed") or (weapon.combat.talented ~= "knife" and not (self.sawblade_unity and weapon.combat.talented == "steamsaw")) then
+			if not silent then
+				game.logPlayer(self, "You cannot do that without a knife in your telekinetic slot.")
+			end
+			return false
+		end
+		return true
+	end,
 	action = function(self, t)
 		local tg = self:getTalentTarget(t)
 		local x, y = self:getTarget(tg)
 		if not x or not y then return nil end
 		local tkweapon = nil
-		local dam = t.getDamage(self, t)
+		local dam = t.getDamageWeapon(self, t)
 		if self:getInven(self.INVEN_PSIONIC_FOCUS) then
 			for i, o in ipairs(self:getInven(self.INVEN_PSIONIC_FOCUS)) do
 				if o.combat and not o.archery then
@@ -28,7 +45,7 @@ newTalent{
 			end
 		end
 		if not tkweapon then return false end
-		if tkweapon.talented ~= "knife" and ~(self.sawblade_unity and tkweapon.talented ~= "steamsaw") then return false end
+		if tkweapon.talented ~= "knife" and not (self.sawblade_unity and tkweapon.talented == "steamsaw") then return false end
 		
 		self:project(tg, x, y, DamageType.BLEED, self:mindCrit(t:_getDamageBleed(self)), {type="bones"})
 		self:project(
@@ -43,15 +60,15 @@ newTalent{
 	end,
 	info = function(self, t)
 		return ([[Launches your telekinetically-wielded knife with intense power doing %d%% damage plus %0.2f bleeding damage to all targets in line.
-The bleed damage will increase with Mindpower.]]):tformat(t:_getDamageWeapon(self), damDesc(self, DamageType.PHYSICAL, t:_getDamageBleed(self)))
+The bleed damage will increase with Mindpower.]]):tformat(100*t:_getDamageWeapon(self), damDesc(self, DamageType.PHYSICAL, t:_getDamageBleed(self)))
 	end,
 }
 
 newTalent{
-	name = "Call of Steel", short_name = "REK_GRV_KNIFEPULL",
-	type = {"psionic/bladestorm", 2}, require = wil_req2,	points = 5,
+	name = "Call of Steel", short_name = "REK_GRV_KNIFEPULL", image="talents/psionic_pull.png",
+	type = {"psionic/bladestorm", 2}, require = cun_req2,	points = 5,
 	cooldown = 6,
-	psi = 35,
+	psi = 30,
 	tactical = { ATTACKAREA = {PHYSICAL = 2}, CLOSEIN = 2},
 	requires_target = true,
 	range = 5,
@@ -60,7 +77,7 @@ newTalent{
 	end,
 	getChance = function(self, t) return self:combatTalentLimit(t, 0.6, 0.1, 0.3) end,
 	callbackOnMeleeAttack = function(self, t, target, hitted, crit, weapon, damtype, mult, dam)
-		if hitted not or not combat then return nil end
+		if not hitted or not weapon then return nil end
 		if not target or target.dead then return nil end
 		if core.fov.distance(self.x, self.y, target.x, target.y) <= 1 then return nil end
 		if not rng.percent(t:_getChance(self)) then return nil end
@@ -76,7 +93,7 @@ newTalent{
 		end
 		if not tkweapon then return false end
 		if self.call_of_steel_recursion then return nil end
-		if combat.talented == "knife" or (self.sawblade_unity and combat.talents == "steamsaw") then
+		if weapon.talented == "knife" or (self.sawblade_unity and weapon.talented == "steamsaw") then
 			self.call_of_steel_recursion = true
 			self:attackTargetWith(target, tkweapon, nil, 1.0)
 			self.call_of_steel_recursion = nil
@@ -118,18 +135,28 @@ newTalent{
 	target = function(self, t)
 		return {type="ball", range=0, radius=self:getTalentRange(t), selffire=false}
 	end,
-	getDamage = function(self, t) return self:combatTalentMindDamage(t, 5, 85) end,
+	message = function(self) if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then return _t"@Source@ uses Saw Storm." else return _t"@Source@ uses Knife Storm." end end,
+	getDamage = function(self, t)
+		if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then
+			return self:combatTalentMindDamage(t, 25, 120)
+		end
+		return self:combatTalentMindDamage(t, 15, 85)
+	end,
 	getDuration = function(self, t) return
 		math.floor(self:combatScale(self:combatMindpower(0.05) + self:getTalentLevel(t)/2, 3, 0, 8.33, 5.33))
 	end,
 	action = function(self, t)
+		local vistype = "knifestorm"
+		if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then
+			vistype = "sawstorm"
+		end
 		-- Add a lasting map effect
 		game.level.map:addEffect(self,
 			self.x, self.y, t.getDuration(self, t),
 			DamageType.PHYSICALBLEED, t.getDamage(self, t),
 			self:getTalentRange(t),
 			5, nil,
-			{type="knifestorm", only_one=true},
+			{type=vistype, args={rad=self:getTalentRange(t)}, only_one=true},
 			function(e)
 				e.x = e.src.x
 				e.y = e.src.y
@@ -161,9 +188,13 @@ newTalent{
 	getDamage = function(self, t) return self:combatTalentWeaponDamage(t, 0.33, 0.66) end,
 	getPsiRecover = function(self, t) return self:combatTalentScale(t, 0.5, 2.0) end,
 	callbackOnMeleeAttack = function(self, t, target, hitted, crit, weapon, damtype, mult, dam)
-		if hitted and combat then
-			if combat.talented == "knife" or (self.sawblade_unity and combat.talents == "steamsaw") then
+		if hitted and weapon then
+			--game.logPlayer(self, "[DEBUG] Hit with %s", weapon.talented)
+			if weapon.talented == "knife" or (self.sawblade_unity and weapon.talented == "steamsaw") then
 				self:incPsi(t:_getPsiRecover(self, t))
+				if self:knowTalent(self.T_REK_EVOLUTION_GRV_SAW_HORROR) then
+					self:incSteam(t:_getPsiRecover(self, t))
+				end
 			end
 		end
 	end,

@@ -35,10 +35,9 @@ newBirthDescriptor{
 		 ["psionic/kinetic-mastery"]={false, 0.3},
 		
 		 --new generics
-		 ["chronomancy/geosynchrony"]={true, 0.3},
 		 --old generics
-		 ["cunning/lethality"]={false, 0.3},
-		 ["psionic/augmented-mobility"]={false, 0.0},
+		 ["cunning/lethality"]={true, 0.3},
+		 ["psionic/augmented-mobility"]={true, 0.0},
 		 ["technique/combat-training"]={true, 0.3}, 
 		 ["cunning/survival"]={true, 0.0},
    },
@@ -49,9 +48,9 @@ newBirthDescriptor{
    talents = {
 		 [ActorTalents.T_THROWING_KNIVES] = 1,
 		 [ActorTalents.T_TELEKINETIC_SMASH] = 1,
-		 [ActorTalents.T_DAGGER_MASTERY] = 1,
+		 [ActorTalents.T_KNIFE_MASTERY] = 1,
 		 [ActorTalents.T_WEAPON_COMBAT] = 1,
-		 [ActorTalents.T_ARMOUR_TRAINING] = 1,
+		 [ActorTalents.T_LIGHT_ARMOUR_TRAINING] = 1,
    },
    
    copy = {
@@ -64,6 +63,7 @@ newBirthDescriptor{
 		 equipment = resolvers.equipbirth{ id=true,
 																			 {type="weapon", subtype="dagger", name="iron dagger", autoreq=true, ego_chance=-1000},
 																			 {type="weapon", subtype="dagger", name="iron dagger", autoreq=true, ego_chance=-1000},
+																			 {type="weapon", subtype="dagger", name="iron dagger", autoreq=true, ego_chance=-1000, force_inven = "PSIONIC_FOCUS"},
 																			 {type="armor", subtype="light", name="rough leather armour", autoreq=true, ego_chance=-1000}
 		 },
 	 },
